@@ -1,0 +1,239 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <!-- ESSA LINHA É O SEGREDO PARA NÃO FICAR PEQUENO NO MOBILE -->
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Calculadora Pro - Gestão de Banca</title>
+    <style>
+        :root { --primary: #2563eb; --bg: #f1f5f9; --text: #1e293b; --success: #16a34a; }
+        
+        body { 
+            font-family: 'Segoe UI', system-ui, sans-serif; 
+            background: var(--bg); 
+            color: var(--text); 
+            margin: 0; 
+            padding: 15px;
+            display: flex;
+            justify-content: center;
+        }
+
+        .container { 
+            background: white; 
+            padding: 20px; 
+            border-radius: 15px; 
+            box-shadow: 0 10px 25px rgba(0,0,0,0.1); 
+            width: 100%; 
+            max-width: 550px;
+            box-sizing: border-box;
+        }
+
+        h2 { font-size: 1.8rem; margin-bottom: 20px; text-align: center; color: var(--primary); }
+
+        /* Grid Inteligente */
+        .grid { 
+            display: grid; 
+            grid-template-columns: repeat(3, 1fr); 
+            gap: 15px; 
+            margin-bottom: 20px; 
+        }
+
+        .full { grid-column: span 3; }
+        
+        /* Ajuste para mobile: Odds e Seleções ficam maiores */
+        @media (max-width: 480px) {
+            .grid { grid-template-columns: 1fr; } /* Empilha tudo no celular */
+            .full { grid-column: span 1; }
+            input, select, button { font-size: 16px !important; } /* Evita zoom automático no iOS */
+        }
+
+        label { 
+            font-size: 0.85rem; 
+            font-weight: 700; 
+            color: #64748b; 
+            text-transform: uppercase; 
+            display: block; 
+            margin-bottom: 5px; 
+        }
+
+        input, select { 
+            padding: 14px; 
+            border: 2px solid #e2e8f0; 
+            border-radius: 10px; 
+            width: 100%; 
+            box-sizing: border-box; 
+            font-size: 1rem; 
+            background: #fff;
+        }
+
+        input:focus { border-color: var(--primary); outline: none; }
+
+        .btn-group { display: flex; flex-direction: column; gap: 12px; margin-top: 10px; }
+        
+        button { 
+            padding: 18px; 
+            border: none; 
+            border-radius: 10px; 
+            font-weight: bold; 
+            cursor: pointer; 
+            font-size: 1.1rem; 
+            width: 100%;
+            transition: transform 0.1s;
+        }
+
+        button:active { transform: scale(0.98); }
+        
+        .btn-add { background: var(--primary); color: white; }
+        .btn-save { background: var(--success); color: white; }
+        .btn-clear { background: #94a3b8; color: white; }
+
+        #lista-apostas { 
+            margin-top: 25px; 
+            padding: 15px; 
+            background: #f8fafc; 
+            border-radius: 12px; 
+            border: 2px dashed #cbd5e1; 
+        }
+
+        .aposta-card { 
+            background: white; 
+            border: 1px solid #e2e8f0; 
+            padding: 15px; 
+            border-radius: 10px; 
+            margin-bottom: 12px; 
+            box-shadow: 0 2px 4px rgba(0,0,0,0.05);
+        }
+
+        .info-row { 
+            display: flex; 
+            justify-content: space-between; 
+            align-items: center;
+            margin: 8px 0; 
+            font-size: 1rem; 
+        }
+
+        .pct-badge { background: #dcfce7; color: #166534; padding: 4px 10px; border-radius: 8px; font-weight: bold; }
+        .header-lista { font-weight: bold; color: var(--primary); margin-bottom: 15px; display: block; text-align: center; }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <h2>Calculadora Pro</h2>
+    
+    <div class="grid">
+        <div class="full">
+            <label>Confronto / Jogo</label>
+            <input type="text" id="conf" placeholder="Ex: Real Madrid x Man. City">
+        </div>
+        <div class="full">
+            <label>Valor da Banca (R$)</label>
+            <input type="number" id="vTotal" value="100.00" step="0.01">
+        </div>
+        
+        <div><label>Odd 1</label><input type="number" id="o1" value="2.10" step="0.01"></div>
+        <div><label>Odd X</label><input type="number" id="oE" value="3.40" step="0.01"></div>
+        <div><label>Odd 2</label><input type="number" id="o2" value="3.80" step="0.01"></div>
+        
+        <div class="full">
+            <label>Onde é o Jogo?</label>
+            <select id="local">
+                <option value="casa">Na Casa do Time 1</option>
+                <option value="fora">Campo Neutro/Fora</option>
+            </select>
+        </div>
+        <div class="full">
+            <label>Seu Favorito</label>
+            <select id="fav">
+                <option value="">Nenhum</option>
+                <option value="1">Time 1</option>
+                <option value="2">Time 2</option>
+            </select>
+        </div>
+    </div>
+
+    <div class="btn-group">
+        <button onclick="calcularEAdicionar()" class="btn-add">Calcular e Adicionar</button>
+        
+        <div id="lista-apostas">
+            <span class="header-lista">FILA DE ENVIO: <span id="qtd">0</span> JOGOS</span>
+            <div id="itens"></div>
+        </div>
+
+        <button onclick="gerarRelatorio()" class="btn-save">Finalizar e Baixar TXT</button>
+        <button onclick="limparTudo()" class="btn-clear">Limpar Histórico</button>
+    </div>
+</div>
+
+<script>
+    let relatorioTexto = "";
+    let contador = 0;
+
+    function calcularEAdicionar() {
+        const conf = document.getElementById('conf').value || "Jogo " + (contador + 1);
+        const bancaTotal = parseFloat(document.getElementById('vTotal').value);
+        const fav = document.getElementById('fav').value;
+        const local = document.getElementById('local').value;
+
+        const odds = [
+            {id: '1', nome: "Time 1", valor: parseFloat(document.getElementById('o1').value) || 0},
+            {id: 'E', nome: "Empate", valor: parseFloat(document.getElementById('oE').value) || 0},
+            {id: '2', nome: "Time 2", valor: parseFloat(document.getElementById('o2').value) || 0}
+        ];
+
+        const mediaOdds = (odds[0].valor + odds[1].valor + odds[2].valor) / 3;
+        
+        const analise = odds.map(o => {
+            let ajuste = o.valor;
+            if (fav === o.id) ajuste *= (local === 'casa' ? 1.25 : 1.15);
+            return { ...o, peso: mediaOdds / ajuste };
+        }).sort((a, b) => b.peso - a.peso);
+
+        const op1 = analise[0];
+        const op2 = analise[1];
+        const pesoTotal = op1.peso + op2.peso;
+        const pct1 = (op1.peso / pesoTotal) * 100;
+        const pct2 = (op2.peso / pesoTotal) * 100;
+        const valor1 = (pct1 / 100) * bancaTotal;
+        const valor2 = (pct2 / 100) * bancaTotal;
+
+        const blocoTexto = `JOGO: ${conf}\nIndicação:\n1. ${op1.nome} [${pct1.toFixed(1)}%] -> R$ ${valor1.toFixed(2)}\n2. ${op2.nome} [${pct2.toFixed(1)}%] -> R$ ${valor2.toFixed(2)}\n--------------------------------------------------\n\n`;
+
+        relatorioTexto += blocoTexto;
+        contador++;
+
+        document.getElementById('qtd').innerText = contador;
+        const divItens = document.getElementById('itens');
+        const item = document.createElement('div');
+        item.className = 'aposta-card';
+        item.innerHTML = `
+            <div style="font-weight:bold; color:var(--primary); margin-bottom:8px;">${conf}</div>
+            <div class="info-row"><span>${op1.nome}</span> <div><span class="pct-badge">${pct1.toFixed(1)}%</span> <b>R$ ${valor1.toFixed(2)}</b></div></div>
+            <div class="info-row"><span>${op2.nome}</span> <div><span class="pct-badge">${pct2.toFixed(1)}%</span> <b>R$ ${valor2.toFixed(2)}</b></div></div>
+        `;
+        divItens.prepend(item);
+        document.getElementById('conf').value = ""; 
+    }
+
+    function gerarRelatorio() {
+        if (contador === 0) return alert("Adicione ao menos um cálculo!");
+        const dataStr = new Date().toLocaleDateString().replace(/\//g, '-');
+        const finalDoc = "RELATÓRIO DE ENTRADAS - " + dataStr + "\n" + relatorioTexto;
+        const blob = new Blob([finalDoc], { type: 'text/plain' });
+        const link = document.createElement('a');
+        link.href = URL.createObjectURL(blob);
+        link.download = `apostas_${dataStr}.txt`;
+        link.click();
+    }
+
+    function limparTudo() {
+        if(confirm("Deseja apagar a lista?")) {
+            relatorioTexto = "";
+            contador = 0;
+            document.getElementById('qtd').innerText = "0";
+            document.getElementById('itens').innerHTML = "";
+        }
+    }
+</script>
+</body>
+</html>
