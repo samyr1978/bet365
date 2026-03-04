@@ -2,118 +2,46 @@
 <html lang="pt-br">
 <head>
     <meta charset="UTF-8">
-    <!-- ESSA LINHA É O SEGREDO PARA NÃO FICAR PEQUENO NO MOBILE -->
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
     <title>Calculadora Pro - Gestão de Banca</title>
     <style>
-        :root { --primary: #2563eb; --bg: #f1f5f9; --text: #1e293b; --success: #16a34a; }
+        :root { --primary: #2563eb; --bg: #f1f5f9; --text: #1e293b; --success: #16a34a; --accent: #f59e0b; }
         
-        body { 
-            font-family: 'Segoe UI', system-ui, sans-serif; 
-            background: var(--bg); 
-            color: var(--text); 
-            margin: 0; 
-            padding: 15px;
-            display: flex;
-            justify-content: center;
-        }
-
-        .container { 
-            background: white; 
-            padding: 20px; 
-            border-radius: 15px; 
-            box-shadow: 0 10px 25px rgba(0,0,0,0.1); 
-            width: 100%; 
-            max-width: 550px;
-            box-sizing: border-box;
-        }
-
+        body { font-family: 'Segoe UI', system-ui, sans-serif; background: var(--bg); color: var(--text); margin: 0; padding: 15px; display: flex; justify-content: center; }
+        .container { background: white; padding: 20px; border-radius: 15px; box-shadow: 0 10px 25px rgba(0,0,0,0.1); width: 100%; max-width: 550px; box-sizing: border-box; }
         h2 { font-size: 1.8rem; margin-bottom: 20px; text-align: center; color: var(--primary); }
 
-        /* Grid Inteligente */
-        .grid { 
-            display: grid; 
-            grid-template-columns: repeat(3, 1fr); 
-            gap: 15px; 
-            margin-bottom: 20px; 
-        }
-
+        .grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-bottom: 15px; }
         .full { grid-column: span 3; }
         
-        /* Ajuste para mobile: Odds e Seleções ficam maiores */
-        @media (max-width: 480px) {
-            .grid { grid-template-columns: 1fr; } /* Empilha tudo no celular */
-            .full { grid-column: span 1; }
-            input, select, button { font-size: 16px !important; } /* Evita zoom automático no iOS */
-        }
+        label { font-size: 0.75rem; font-weight: 700; color: #64748b; text-transform: uppercase; display: block; margin-bottom: 4px; }
+        input, select { padding: 12px; border: 2px solid #e2e8f0; border-radius: 8px; width: 100%; box-sizing: border-box; font-size: 1rem; }
 
-        label { 
-            font-size: 0.85rem; 
-            font-weight: 700; 
-            color: #64748b; 
-            text-transform: uppercase; 
-            display: block; 
-            margin-bottom: 5px; 
-        }
+        /* Radio Button Estilizado */
+        .odd-box { border: 2px solid #e2e8f0; border-radius: 8px; padding: 5px; text-align: center; background: #fff; }
+        .odd-box.selected { border-color: var(--primary); background: #eff6ff; }
+        .radio-label { display: flex; flex-direction: column; align-items: center; cursor: pointer; font-size: 0.8rem; font-weight: bold; }
+        .radio-label input { width: 18px; margin-bottom: 5px; }
 
-        input, select { 
-            padding: 14px; 
-            border: 2px solid #e2e8f0; 
+        /* Painel de Prévia */
+        #previa { 
+            background: #fffbeb; 
+            border: 2px solid var(--accent); 
+            padding: 15px; 
             border-radius: 10px; 
-            width: 100%; 
-            box-sizing: border-box; 
-            font-size: 1rem; 
-            background: #fff;
+            margin: 15px 0; 
+            display: none; /* Aparece ao digitar */
         }
+        .previa-title { color: #b45309; font-weight: bold; font-size: 0.9rem; margin-bottom: 8px; display: block; }
 
-        input:focus { border-color: var(--primary); outline: none; }
-
-        .btn-group { display: flex; flex-direction: column; gap: 12px; margin-top: 10px; }
-        
-        button { 
-            padding: 18px; 
-            border: none; 
-            border-radius: 10px; 
-            font-weight: bold; 
-            cursor: pointer; 
-            font-size: 1.1rem; 
-            width: 100%;
-            transition: transform 0.1s;
-        }
-
-        button:active { transform: scale(0.98); }
-        
+        .btn-group { display: flex; flex-direction: column; gap: 10px; }
+        button { padding: 15px; border: none; border-radius: 10px; font-weight: bold; cursor: pointer; font-size: 1rem; transition: 0.2s; }
         .btn-add { background: var(--primary); color: white; }
         .btn-save { background: var(--success); color: white; }
         .btn-clear { background: #94a3b8; color: white; }
 
-        #lista-apostas { 
-            margin-top: 25px; 
-            padding: 15px; 
-            background: #f8fafc; 
-            border-radius: 12px; 
-            border: 2px dashed #cbd5e1; 
-        }
-
-        .aposta-card { 
-            background: white; 
-            border: 1px solid #e2e8f0; 
-            padding: 15px; 
-            border-radius: 10px; 
-            margin-bottom: 12px; 
-            box-shadow: 0 2px 4px rgba(0,0,0,0.05);
-        }
-
-        .info-row { 
-            display: flex; 
-            justify-content: space-between; 
-            align-items: center;
-            margin: 8px 0; 
-            font-size: 1rem; 
-        }
-
-        .pct-badge { background: #dcfce7; color: #166534; padding: 4px 10px; border-radius: 8px; font-weight: bold; }
-        .header-lista { font-weight: bold; color: var(--primary); margin-bottom: 15px; display: block; text-align: center; }
+        .aposta-card { background: #f8fafc; border: 1px solid #e2e8f0; padding: 12px; border-radius: 10px; margin-top: 10px; font-size: 0.9rem; }
+        .badge { background: #dcfce7; color: #166534; padding: 2px 6px; border-radius: 5px; font-weight: bold; }
     </style>
 </head>
 <body>
@@ -123,28 +51,40 @@
     
     <div class="grid">
         <div class="full">
-            <label>Confronto / Jogo</label>
-            <input type="text" id="conf" placeholder="Ex: Real Madrid x Man. City">
+            <label>Confronto</label>
+            <input type="text" id="conf" placeholder="Time A x Time B" oninput="atualizarPrevia()">
         </div>
         <div class="full">
             <label>Valor da Banca (R$)</label>
-            <input type="number" id="vTotal" value="100.00" step="0.01">
+            <input type="number" id="vTotal" value="100.00" step="0.01" oninput="atualizarPrevia()">
         </div>
         
-        <div><label>Odd 1</label><input type="number" id="o1" value="2.10" step="0.01"></div>
-        <div><label>Odd X</label><input type="number" id="oE" value="3.40" step="0.01"></div>
-        <div><label>Odd 2</label><input type="number" id="o2" value="3.80" step="0.01"></div>
-        
-        <div class="full">
-            <label>Onde é o Jogo?</label>
-            <select id="local">
-                <option value="casa">Na Casa do Time 1</option>
-                <option value="fora">Campo Neutro/Fora</option>
-            </select>
+        <!-- Odds com Radio Button -->
+        <div class="odd-box" id="box1">
+            <label class="radio-label">
+                <input type="radio" name="odd_aposta" value="1" checked onclick="atualizarPrevia()">
+                ODD 1
+            </label>
+            <input type="number" id="o1" value="2.00" step="0.01" oninput="atualizarPrevia()">
         </div>
+        <div class="odd-box" id="boxE">
+            <label class="radio-label">
+                <input type="radio" name="odd_aposta" value="E" onclick="atualizarPrevia()">
+                ODD X
+            </label>
+            <input type="number" id="oE" value="3.00" step="0.01" oninput="atualizarPrevia()">
+        </div>
+        <div class="odd-box" id="box2">
+            <label class="radio-label">
+                <input type="radio" name="odd_aposta" value="2" onclick="atualizarPrevia()">
+                ODD 2
+            </label>
+            <input type="number" id="o2" value="4.00" step="0.01" oninput="atualizarPrevia()">
+        </div>
+        
         <div class="full">
             <label>Seu Favorito</label>
-            <select id="fav">
+            <select id="fav" onchange="atualizarPrevia()">
                 <option value="">Nenhum</option>
                 <option value="1">Time 1</option>
                 <option value="2">Time 2</option>
@@ -152,16 +92,20 @@
         </div>
     </div>
 
+    <!-- ÁREA DE PRÉVIA -->
+    <div id="previa">
+        <span class="previa-title">🔍 PRÉVIA DO CÁLCULO:</span>
+        <div id="dados-previa"></div>
+    </div>
+
     <div class="btn-group">
-        <button onclick="calcularEAdicionar()" class="btn-add">Calcular e Adicionar</button>
-        
+        <button onclick="salvarAposta()" class="btn-add">Confirmar e Adicionar à Fila</button>
         <div id="lista-apostas">
-            <span class="header-lista">FILA DE ENVIO: <span id="qtd">0</span> JOGOS</span>
+            <small><b>JOGOS NA FILA: <span id="qtd">0</span></b></small>
             <div id="itens"></div>
         </div>
-
-        <button onclick="gerarRelatorio()" class="btn-save">Finalizar e Baixar TXT</button>
-        <button onclick="limparTudo()" class="btn-clear">Limpar Histórico</button>
+        <button onclick="gerarRelatorio()" class="btn-save">Baixar Relatório .TXT</button>
+        <button onclick="limparTudo()" class="btn-clear">Limpar Tudo</button>
     </div>
 </div>
 
@@ -169,71 +113,84 @@
     let relatorioTexto = "";
     let contador = 0;
 
-    function calcularEAdicionar() {
-        const conf = document.getElementById('conf').value || "Jogo " + (contador + 1);
-        const bancaTotal = parseFloat(document.getElementById('vTotal').value);
+    function calcular() {
+        const bancaTotal = parseFloat(document.getElementById('vTotal').value) || 0;
         const fav = document.getElementById('fav').value;
-        const local = document.getElementById('local').value;
-
+        const radioMarcado = document.querySelector('input[name="odd_aposta"]:checked');
+        
         const odds = [
             {id: '1', nome: "Time 1", valor: parseFloat(document.getElementById('o1').value) || 0},
             {id: 'E', nome: "Empate", valor: parseFloat(document.getElementById('oE').value) || 0},
             {id: '2', nome: "Time 2", valor: parseFloat(document.getElementById('o2').value) || 0}
         ];
 
-        const mediaOdds = (odds[0].valor + odds[1].valor + odds[2].valor) / 3;
-        
+        const media = (odds[0].valor + odds[1].valor + odds[2].valor) / 3;
         const analise = odds.map(o => {
             let ajuste = o.valor;
-            if (fav === o.id) ajuste *= (local === 'casa' ? 1.25 : 1.15);
-            return { ...o, peso: mediaOdds / ajuste };
+            if (fav === o.id) ajuste *= 1.20;
+            return { ...o, peso: media / ajuste };
         }).sort((a, b) => b.peso - a.peso);
 
         const op1 = analise[0];
         const op2 = analise[1];
         const pesoTotal = op1.peso + op2.peso;
-        const pct1 = (op1.peso / pesoTotal) * 100;
-        const pct2 = (op2.peso / pesoTotal) * 100;
-        const valor1 = (pct1 / 100) * bancaTotal;
-        const valor2 = (pct2 / 100) * bancaTotal;
+        
+        const p1 = (op1.peso / pesoTotal) * 100;
+        const p2 = (op2.peso / pesoTotal) * 100;
 
-        const blocoTexto = `JOGO: ${conf}\nIndicação:\n1. ${op1.nome} [${pct1.toFixed(1)}%] -> R$ ${valor1.toFixed(2)}\n2. ${op2.nome} [${pct2.toFixed(1)}%] -> R$ ${valor2.toFixed(2)}\n--------------------------------------------------\n\n`;
+        return {
+            op1, op2, 
+            v1: (p1/100)*bancaTotal, 
+            v2: (p2/100)*bancaTotal,
+            p1, p2,
+            oddApostada: odds.find(o => o.id === radioMarcado.value)
+        };
+    }
 
-        relatorioTexto += blocoTexto;
+    function atualizarPrevia() {
+        const d = calcular();
+        const previaDiv = document.getElementById('previa');
+        previaDiv.style.display = "block";
+        
+        document.getElementById('dados-previa').innerHTML = `
+            <div style="font-size:0.9rem">
+                <b>Apostando em:</b> ${d.oddApostada.nome} (@${d.oddApostada.valor})<br>
+                <b>Divisão Sugerida:</b><br>
+                • ${d.op1.nome}: R$ ${d.v1.toFixed(2)} (${d.p1.toFixed(1)}%)<br>
+                • ${d.op2.nome}: R$ ${d.v2.toFixed(2)} (${d.p2.toFixed(1)}%)
+            </div>
+        `;
+    }
+
+    function salvarAposta() {
+        const conf = document.getElementById('conf').value || "Jogo sem nome";
+        const d = calcular();
+        
+        const texto = `JOGO: ${conf}\nAPOSTA FEITA EM: ${d.oddApostada.nome} (@${d.oddApostada.valor})\nSugestão: ${d.op1.nome} (R$${d.v1.toFixed(2)}) e ${d.op2.nome} (R$${d.v2.toFixed(2)})\n--------------------------\n`;
+        
+        relatorioTexto += texto;
         contador++;
-
+        
         document.getElementById('qtd').innerText = contador;
-        const divItens = document.getElementById('itens');
         const item = document.createElement('div');
         item.className = 'aposta-card';
-        item.innerHTML = `
-            <div style="font-weight:bold; color:var(--primary); margin-bottom:8px;">${conf}</div>
-            <div class="info-row"><span>${op1.nome}</span> <div><span class="pct-badge">${pct1.toFixed(1)}%</span> <b>R$ ${valor1.toFixed(2)}</b></div></div>
-            <div class="info-row"><span>${op2.nome}</span> <div><span class="pct-badge">${pct2.toFixed(1)}%</span> <b>R$ ${valor2.toFixed(2)}</b></div></div>
-        `;
-        divItens.prepend(item);
-        document.getElementById('conf').value = ""; 
+        item.innerHTML = `<b>${conf}</b><br>Aposta: ${d.oddApostada.nome} @${d.oddApostada.valor}<br><span class="badge">R$ ${d.v1.toFixed(2)}</span> + <span class="badge">R$ ${d.v2.toFixed(2)}</span>`;
+        document.getElementById('itens').prepend(item);
     }
 
     function gerarRelatorio() {
-        if (contador === 0) return alert("Adicione ao menos um cálculo!");
-        const dataStr = new Date().toLocaleDateString().replace(/\//g, '-');
-        const finalDoc = "RELATÓRIO DE ENTRADAS - " + dataStr + "\n" + relatorioTexto;
-        const blob = new Blob([finalDoc], { type: 'text/plain' });
-        const link = document.createElement('a');
+        if (contador === 0) return alert("Fila vazia!");
+        const blob = new Blob([relatorioTexto], { type: "text/plain" });
+        const link = document.createElement("a");
         link.href = URL.createObjectURL(blob);
-        link.download = `apostas_${dataStr}.txt`;
+        link.download = "gestao_banca.txt";
         link.click();
     }
 
     function limparTudo() {
-        if(confirm("Deseja apagar a lista?")) {
-            relatorioTexto = "";
-            contador = 0;
-            document.getElementById('qtd').innerText = "0";
-            document.getElementById('itens').innerHTML = "";
-        }
+        location.reload();
     }
 </script>
+
 </body>
 </html>
